@@ -1,238 +1,405 @@
+@php
+    use App\Models\Order;
+
+    $sidebarKitchenCount = Order::whereIn('status', ['pending', 'confirmed', 'preparing'])->count();
+
+    $sidebarDeliveryCount = Order::whereIn('status', ['ready', 'delivering'])->count();
+@endphp
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'EatHidden') }} - @yield('title', 'Dark Kitchen')</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <title>@yield('title', 'Eat Hidden')</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: #090909;
+            color: #fff;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            background: #090909;
+        }
+
+        .admin-sidebar {
+            width: 312px;
+            min-height: 100vh;
+            background: #111111;
+            border-right: 1px solid #2a2a2a;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+        .brand-box {
+            height: 101px;
+            padding: 0 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #262626;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: #ef1f27;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand-title {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .brand-subtitle {
+            margin-top: 6px;
+            color: #b9b9b9;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .sidebar-section-title {
+            margin: 22px 13px 10px;
+            color: #9fa6b2;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 0 10px;
+        }
+
+        .sidebar-link {
+            position: relative;
+            height: 40px;
+            padding: 0 13px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 11px;
+            color: #f4f4f4;
+            text-decoration: none;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: #242424;
+        }
+
+        .sidebar-link-icon {
+            width: 20px;
+            display: inline-flex;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            width: 25px;
+            height: 25px;
+            border-radius: 999px;
+            background: #ef1f27;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .sidebar-user {
+            margin-top: auto;
+            height: 64px;
+            padding: 0 13px;
+            border-top: 1px solid #262626;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            background: #202124;
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 18px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .user-status {
+            margin-top: 2px;
+            color: #b0b0b0;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            border: 0;
+            background: transparent;
+            color: #a7a7a7;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .admin-main {
+            margin-left: 312px;
+            width: calc(100% - 312px);
+            min-height: 100vh;
+            background: #090909;
+        }
+
+        .admin-topbar {
+            height: 75px;
+            border-bottom: 1px solid #2a2a2a;
+            background: #111111;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+
+        .kitchen-status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #9e9e9e;
+            letter-spacing: 4px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: #178f46;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-pill {
+            border: 1px solid #b51d24;
+            color: #ff333b;
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+        }
+
+        .topbar-date {
+            color: #9e9e9e;
+            font-size: 16px;
+        }
+
+        @media (max-width: 850px) {
+            .admin-layout {
+                flex-direction: column;
+            }
+
+            .admin-sidebar {
+                position: relative;
+                width: 100%;
+                min-height: auto;
+            }
+
+            .admin-main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .admin-topbar {
+                padding: 0 18px;
+            }
+        }
+        .sidebar-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid #242424;
+}
+
+.sidebar-user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.sidebar-user-profile:hover strong {
+    color: #ef2229;
+}
+
+.sidebar-user-photo,
+.sidebar-user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.sidebar-user-avatar {
+    display: grid;
+    place-items: center;
+    background: #202126;
+    color: #fff;
+    font-weight: 800;
+}
+
+.sidebar-user strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1.1;
+}
+
+.sidebar-user span {
+    display: block;
+    color: #b6bac3;
+    font-size: 13px;
+    margin-top: 3px;
+}
+
+.sidebar-logout {
+    border: 0;
+    background: transparent;
+    color: #b6bac3;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.sidebar-logout:hover {
+    color: #ef2229;
+}
+    </style>
 </head>
-<body class="bg-gray-950 text-white font-sans antialiased">
 
-@auth
-{{-- ===== LAYOUT CON SIDEBAR (usuarios autenticados) ===== --}}
-<div class="flex min-h-screen">
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="brand-box">
+                <div class="brand-icon">🍔</div>
 
-    {{-- Sidebar --}}
-    <aside class="w-56 bg-gray-900 flex flex-col fixed h-full z-10 border-r border-gray-800">
-
-        {{-- Logo --}}
-        <div class="p-5 border-b border-gray-800">
-            <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center font-bold text-xs text-white">EH</div>
                 <div>
-                    <p class="font-bold text-white text-sm leading-tight">Eat Hidden</p>
-                    <p class="text-xs text-gray-500 uppercase tracking-widest" style="font-size:9px">Dark Kitchen Perú</p>
+                    <div class="brand-title">Eat Hidden</div>
+                    <div class="brand-subtitle">DARK KITCHEN PERÚ</div>
                 </div>
-            </a>
-        </div>
+            </div>
 
-        {{-- Navegación --}}
-        <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto">
-            <p class="text-xs text-gray-600 uppercase tracking-widest px-3 py-2">Operaciones</p>
+            <div class="sidebar-section-title">Operaciones</div>
 
-            <a href="{{ route('home') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('home') ? 'bg-gray-800 text-white' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                Inicio
-            </a>
-
-            <a href="{{ route('menu') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('menu') ? 'bg-gray-800 text-white' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                Menú
-            </a>
-
-            @if(auth()->user()->isClient() || auth()->user()->isAdmin())
-            <a href="{{ route('orders.restaurants') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('orders.*') ? 'bg-gray-800 text-white' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                Pedido
-            </a>
-            @endif
-
-            @if(auth()->user()->isClient())
-            <a href="{{ route('orders.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Mis pedidos
-            </a>
-            @endif
-
-            @if(auth()->user()->isKitchen() || auth()->user()->isAdmin())
-            <a href="{{ route('kitchen.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('kitchen.*') ? 'bg-gray-800 text-white' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"/></svg>
-                Cocina
-            </a>
-            @endif
-
-            @if(auth()->user()->isDelivery() || auth()->user()->isAdmin())
-            <a href="{{ route('delivery.index') }}"
-               class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('delivery.*') ? 'bg-gray-800 text-white' : '' }}">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                Delivery
-            </a>
-            @endif
-
-            @if(auth()->user()->isAdmin())
-            <div class="pt-3">
-                <p class="text-xs text-gray-600 uppercase tracking-widest px-3 py-2">Administración</p>
-                <a href="{{ route('admin.restaurants.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('admin.restaurants.*') ? 'bg-gray-800 text-white' : '' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                    Restaurantes
+            <nav class="sidebar-nav">
+                <a href="{{ route('home') }}" class="sidebar-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                    <span class="sidebar-link-icon">▦</span>
+                    <span>Inicio</span>
                 </a>
-                <a href="{{ route('admin.dishes.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('admin.dishes.*') ? 'bg-gray-800 text-white' : '' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                    Platos
+
+                <a href="{{ route('menu') }}" class="sidebar-link {{ request()->routeIs('menu') ? 'active' : '' }}">
+                    <span class="sidebar-link-icon">🍴</span>
+                    <span>Menú</span>
                 </a>
-                <a href="{{ route('admin.categories.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('admin.categories.*') ? 'bg-gray-800 text-white' : '' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                    Categorías
+
+                <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
+                    <span class="sidebar-link-icon">🛒</span>
+                    <span>Pedido</span>
                 </a>
-                <a href="{{ route('admin.users.index') }}"
-                   class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-gray-800 hover:text-white transition {{ request()->routeIs('admin.users.*') ? 'bg-gray-800 text-white' : '' }}">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-                    Usuarios
+
+                <a href="{{ route('kitchen.index') }}" class="sidebar-link {{ request()->routeIs('kitchen.*') ? 'active' : '' }}">
+                    <span class="sidebar-link-icon">♨</span>
+                    <span>Cocina</span>
+                    @if($sidebarKitchenCount > 0)
+                    <span class="sidebar-badge">{{ $sidebarKitchenCount }}</span>
+                    @endif
                 </a>
-            </div>
-            @endif
-        </nav>
 
-        {{-- Usuario --}}
-        <div class="p-4 border-t border-gray-800">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold shrink-0">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-xs font-medium text-white truncate">{{ auth()->user()->email }}</p>
-                        <p class="text-xs text-green-400">En línea</p>
-                    </div>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="text-gray-500 hover:text-white transition" title="Cerrar sesión">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </aside>
+                <a href="{{ route('delivery.index') }}" class="sidebar-link {{ request()->routeIs('delivery.*') ? 'active' : '' }}">
+                    <span class="sidebar-link-icon">🚴</span>
+                    <span>Delivery</span>
+                    @if($sidebarDeliveryCount > 0)
+                    <span class="sidebar-badge">{{ $sidebarDeliveryCount }}</span>
+                    @endif
+                </a>
+            </nav>
 
-    {{-- Contenido principal --}}
-    <div class="ml-56 flex-1 flex flex-col min-h-screen">
-
-        {{-- Barra superior --}}
-        <header class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 bg-green-400 rounded-full inline-block"></span>
-                <span class="text-xs text-gray-400 uppercase tracking-widest">Cocina activa</span>
-            </div>
-            <div class="flex items-center gap-3">
-                <span class="text-xs bg-gray-800 border border-gray-700 text-gray-300 px-3 py-1 rounded uppercase tracking-widest font-semibold">
-                    {{ ucfirst(auth()->user()->role) }}
-                </span>
-                <span class="text-xs text-gray-500">{{ now()->format('l, d M') }}</span>
-            </div>
-        </header>
-
-        {{-- Flash messages --}}
-        @if(session('success'))
-            <div class="mx-6 mt-4 bg-green-900 border border-green-700 text-green-300 px-4 py-3 rounded-lg text-sm">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if(session('error'))
-            <div class="mx-6 mt-4 bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg text-sm">
-                {{ session('error') }}
+            <div class="sidebar-user">
+    <a href="{{ route('profile.edit') }}" class="sidebar-user-profile">
+        @if(auth()->user()->profile_photo_path)
+            <img src="{{ asset('storage/' . auth()->user()->profile_photo_path) }}" alt="Perfil" class="sidebar-user-photo">
+        @else
+            <div class="sidebar-user-avatar">
+                {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
             </div>
         @endif
 
-        <main class="flex-1">
+        <div>
+            <strong>{{ auth()->user()->name }}</strong>
+            <span>En línea</span>
+        </div>
+    </a>
+
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="sidebar-logout">↪</button>
+    </form>
+</div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div class="kitchen-status">
+                    <span class="status-dot"></span>
+                    <span>COCINA ACTIVA</span>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="admin-pill">ADMINISTRADOR</div>
+                    <div class="topbar-date">viernes, 26 de junio</div>
+                </div>
+            </header>
+
             @yield('content')
         </main>
     </div>
-</div>
-
-@else
-{{-- ===== LAYOUT PÚBLICO (sin sesión) ===== --}}
-<nav class="bg-gray-900 text-white shadow-lg border-b border-gray-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-            <a href="{{ route('home') }}" class="flex items-center gap-3">
-                <div class="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center font-bold text-xs">EH</div>
-                <div>
-                    <p class="font-bold text-white text-sm leading-tight">Eat Hidden</p>
-                    <p class="text-gray-500 uppercase tracking-widest" style="font-size:9px">Dark Kitchen Perú</p>
-                </div>
-            </a>
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
-                <a href="{{ route('home') }}" class="hover:text-red-400 transition">Inicio</a>
-                <a href="{{ route('menu') }}" class="hover:text-red-400 transition">Menú</a>
-                <a href="{{ route('about') }}" class="hover:text-red-400 transition">Nosotros</a>
-            </div>
-            <div class="flex items-center gap-3 text-sm">
-                <a href="{{ route('login') }}" class="text-gray-300 hover:text-red-400 transition">Iniciar sesión</a>
-                <a href="{{ route('register') }}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded-lg transition">Registrarse</a>
-            </div>
-        </div>
-    </div>
-</nav>
-
-@if(session('success'))
-    <div class="max-w-7xl mx-auto mt-4 px-4">
-        <div class="bg-green-900 border border-green-700 text-green-300 px-4 py-3 rounded-lg text-sm">
-            {{ session('success') }}
-        </div>
-    </div>
-@endif
-@if(session('error'))
-    <div class="max-w-7xl mx-auto mt-4 px-4">
-        <div class="bg-red-900 border border-red-700 text-red-300 px-4 py-3 rounded-lg text-sm">
-            {{ session('error') }}
-        </div>
-    </div>
-@endif
-
-<main>
-    @yield('content')
-</main>
-
-<footer class="bg-gray-900 text-gray-400 mt-16 border-t border-gray-800">
-    <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div>
-            <div class="flex items-center gap-2 mb-3">
-                <div class="w-7 h-7 bg-red-500 rounded-lg flex items-center justify-center font-bold text-xs">EH</div>
-                <p class="text-white font-bold">Eat Hidden</p>
-            </div>
-            <p class="text-sm">Dark kitchen delivery. Comida de calidad, directo a tu puerta.</p>
-        </div>
-        <div>
-            <p class="font-semibold text-white mb-2">Enlaces</p>
-            <ul class="space-y-1 text-sm">
-                <li><a href="{{ route('home') }}" class="hover:text-red-400">Inicio</a></li>
-                <li><a href="{{ route('menu') }}" class="hover:text-red-400">Menú</a></li>
-                <li><a href="{{ route('about') }}" class="hover:text-red-400">Nosotros</a></li>
-            </ul>
-        </div>
-        <div>
-            <p class="font-semibold text-white mb-2">Horario</p>
-            <p class="text-sm">Lunes a Domingo</p>
-            <p class="text-sm">12:00 pm – 10:00 pm</p>
-        </div>
-    </div>
-    <div class="border-t border-gray-800 text-center py-4 text-xs">
-        &copy; {{ date('Y') }} Eat Hidden Perú. Todos los derechos reservados.
-    </div>
-</footer>
-@endauth
-
 </body>
 </html>

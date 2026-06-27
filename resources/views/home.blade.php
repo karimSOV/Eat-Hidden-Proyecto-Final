@@ -1,194 +1,309 @@
 @extends('layouts.app')
+
 @section('title', 'Inicio')
 
 @section('content')
+<style>
+    .home-page {
+        min-height: calc(100vh - 75px);
+        background: #090909;
+        color: #fff;
+        padding: 42px 40px;
+        box-sizing: border-box;
+    }
 
-{{-- Hero --}}
-<section class="bg-gray-900 text-white">
-    <div class="max-w-7xl mx-auto px-4 py-24 flex flex-col md:flex-row items-center gap-12">
-        <div class="flex-1">
-            <span class="text-red-400 font-semibold text-sm uppercase tracking-wider">Plataforma de delivery</span>
-            <h1 class="text-4xl md:text-6xl font-bold mt-3 leading-tight">
-                Las mejores<br>
-                <span class="text-red-400">dark kitchens,</span><br>
-                en un solo lugar.
-            </h1>
-            <p class="mt-6 text-gray-300 text-lg max-w-xl">
-                EatHidden reúne varias cocinas ocultas especializadas. Chefs profesionales,
-                sin local, sin esperas innecesarias. Solo sabor directo a tu puerta.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-4">
-                @auth
-                    <a href="{{ route('orders.restaurants') }}" class="bg-red-500 hover:bg-red-600 text-white font-semibold px-8 py-3 rounded-xl transition">
-                        Pedir ahora
-                    </a>
-                @else
-                    <a href="{{ route('register') }}" class="bg-red-500 hover:bg-red-600 text-white font-semibold px-8 py-3 rounded-xl transition">
-                        Pedir ahora
-                    </a>
-                @endauth
-                <a href="{{ route('menu') }}" class="border border-white hover:border-red-400 hover:text-red-400 text-white font-semibold px-8 py-3 rounded-xl transition">
-                    Ver restaurantes
-                </a>
-            </div>
+    .home-eyebrow {
+        color: #ef1f27;
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: 5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .home-title {
+        margin: 0;
+        font-size: 44px;
+        line-height: 1.1;
+        font-weight: 950;
+    }
+
+    .home-title span {
+        color: #ef1f27;
+    }
+
+    .home-subtitle {
+        margin: 14px 0 0;
+        color: #aeb4bf;
+        font-size: 21px;
+    }
+
+    .stats-grid,
+    .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .stats-grid {
+        margin-top: 44px;
+    }
+
+    .stat-card,
+    .quick-card,
+    .recent-card {
+        background: #121212;
+        border: 1px solid #2a2a2a;
+        border-radius: 14px;
+    }
+
+    .stat-card {
+        min-height: 192px;
+        padding: 26px;
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    .stat-card.is-active {
+        border-color: #d9232e;
+        box-shadow: 0 28px 55px rgba(239, 31, 39, .17);
+    }
+
+    .stat-label {
+        color: #aeb4bf;
+        text-transform: uppercase;
+        letter-spacing: 1.7px;
+        font-size: 15px;
+        line-height: 1.35;
+        max-width: 120px;
+    }
+
+    .stat-value {
+        margin-top: 14px;
+        font-size: 39px;
+        font-weight: 950;
+        line-height: 1.08;
+    }
+
+    .stat-icon,
+    .quick-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: #202020;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 25px;
+        font-weight: 900;
+    }
+
+    .stat-icon {
+        position: absolute;
+        top: 25px;
+        right: 24px;
+    }
+
+    .stat-card.is-active .stat-icon {
+        background: #ef1f27;
+    }
+
+    .section-title {
+        margin: 42px 0 22px;
+        font-size: 25px;
+        font-weight: 950;
+    }
+
+    .quick-card {
+        min-height: 198px;
+        padding: 25px;
+        color: #fff;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: .2s ease;
+    }
+
+    .quick-card:hover {
+        border-color: #ef1f27;
+        transform: translateY(-2px);
+    }
+
+    .quick-card h3 {
+        margin: 24px 0 8px;
+        font-size: 21px;
+        font-weight: 950;
+    }
+
+    .quick-card p {
+        margin: 0;
+        color: #aeb4bf;
+        font-size: 16px;
+        line-height: 1.35;
+    }
+
+    .recent-card {
+        overflow: hidden;
+        margin-top: 22px;
+    }
+
+    .recent-row {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr 1fr 1fr;
+        gap: 16px;
+        align-items: center;
+        padding: 17px 22px;
+        border-bottom: 1px solid #242424;
+    }
+
+    .recent-row:last-child {
+        border-bottom: 0;
+    }
+
+    .recent-head {
+        color: #9fa6b2;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+    }
+
+    .recent-code {
+        font-weight: 950;
+    }
+
+    .recent-muted {
+        color: #aeb4bf;
+    }
+
+    .status-badge {
+        width: fit-content;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: rgba(239, 31, 39, .14);
+        color: #ff4a4f;
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    @media (max-width: 1050px) {
+        .stats-grid,
+        .quick-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 650px) {
+        .home-page {
+            padding: 28px 18px;
+        }
+
+        .home-title {
+            font-size: 35px;
+        }
+
+        .stats-grid,
+        .quick-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .recent-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="home-page">
+    <div class="home-eyebrow">Bienvenido</div>
+
+    <h1 class="home-title">
+        Hola admin, tu cocina está <span>en línea.</span>
+    </h1>
+
+    <p class="home-subtitle">
+        Esto es lo que está pasando ahora.
+    </p>
+
+    <div class="stats-grid">
+        <div class="stat-card is-active">
+            <div class="stat-label">Ingresos del día</div>
+            <div class="stat-value">S/<br>{{ number_format($ingresosDia, 2) }}</div>
+            <div class="stat-icon">$</div>
         </div>
-        <div class="flex-1 flex justify-center">
-            <div class="bg-gray-800 rounded-2xl p-10 text-center shadow-2xl w-72">
-                <div class="text-7xl mb-4">🍽</div>
-                <p class="text-red-400 font-semibold text-lg">Múltiples dark kitchens</p>
-                <p class="text-gray-400 text-sm mt-1">Un solo pedido, un solo delivery</p>
-                <div class="mt-4 flex justify-center gap-4 text-3xl">🍔 🌮 🍜 🍕</div>
-            </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Pendientes</div>
+            <div class="stat-value">{{ $pendientes }}</div>
+            <div class="stat-icon">⏱</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Preparando</div>
+            <div class="stat-value">{{ $preparando }}</div>
+            <div class="stat-icon">♨</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Listos</div>
+            <div class="stat-value">{{ $listos }}</div>
+            <div class="stat-icon">↗</div>
         </div>
     </div>
-</section>
 
-{{-- Stats --}}
-<section class="bg-red-500 text-white py-10">
-    <div class="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-        <div>
-            <p class="text-4xl font-bold">{{ $restaurants->count() }}+</p>
-            <p class="text-red-100 mt-1">Restaurantes</p>
-        </div>
-        <div>
-            <p class="text-4xl font-bold">{{ $restaurants->sum('dishes_count') }}+</p>
-            <p class="text-red-100 mt-1">Platos disponibles</p>
-        </div>
-        <div>
-            <p class="text-4xl font-bold">30</p>
-            <p class="text-red-100 mt-1">Min. de entrega</p>
-        </div>
-        <div>
-            <p class="text-4xl font-bold">7</p>
-            <p class="text-red-100 mt-1">Días a la semana</p>
-        </div>
+    <h2 class="section-title">Accesos rápidos</h2>
+
+    <div class="quick-grid">
+        <a href="{{ route('menu') }}" class="quick-card">
+            <div class="quick-icon">🍴</div>
+            <h3>Abrir menú</h3>
+            <p>Explora restaurantes y arma pedidos</p>
+        </a>
+
+        <a href="{{ route('orders.index') }}" class="quick-card">
+            <div class="quick-icon">🛒</div>
+            <h3>Pedidos</h3>
+            <p>Revisa pedidos registrados</p>
+        </a>
+
+        <a href="{{ route('kitchen.index') }}" class="quick-card">
+            <div class="quick-icon">♨</div>
+            <h3>Cocina</h3>
+            <p>Tablero de preparación</p>
+        </a>
+
+        <a href="{{ route('delivery.index') }}" class="quick-card">
+            <div class="quick-icon">🚴</div>
+            <h3>Delivery</h3>
+            <p>Despacha pedidos listos</p>
+        </a>
     </div>
-</section>
 
-{{-- Cómo funciona --}}
-<section class="py-16 bg-gray-800">
-    <div class="max-w-7xl mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center text-white mb-4">¿Cómo funciona?</h2>
-        <p class="text-center text-gray-500 mb-12">De la cocina a tu puerta en simples pasos</p>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div class="text-center p-6 bg-gray-900 rounded-2xl">
-                <div class="text-5xl mb-4">🏪</div>
-                <h3 class="text-lg font-semibold mb-2">1. Elige tu cocina</h3>
-                <p class="text-gray-500 text-sm">Explorá las distintas dark kitchens y sus especialidades.</p>
-            </div>
-            <div class="text-center p-6 bg-gray-900 rounded-2xl">
-                <div class="text-5xl mb-4">🛒</div>
-                <h3 class="text-lg font-semibold mb-2">2. Armás tu pedido</h3>
-                <p class="text-gray-500 text-sm">Selecciona los platos que quieres y confirma el pedido.</p>
-            </div>
-            <div class="text-center p-6 bg-gray-900 rounded-2xl">
-                <div class="text-5xl mb-4">👨‍🍳</div>
-                <h3 class="text-lg font-semibold mb-2">3. La cocina prepara</h3>
-                <p class="text-gray-500 text-sm">El equipo de cocina recibe y prepara tu orden.</p>
-            </div>
-            <div class="text-center p-6 bg-gray-900 rounded-2xl">
-                <div class="text-5xl mb-4">🛵</div>
-                <h3 class="text-lg font-semibold mb-2">4. Lo recibís</h3>
-                <p class="text-gray-500 text-sm">El repartidor lleva tu pedido directo a tu domicilio.</p>
-            </div>
+    <h2 class="section-title">Pedidos recientes</h2>
+
+    <div class="recent-card">
+        <div class="recent-row recent-head">
+            <div>Pedido</div>
+            <div>Cliente</div>
+            <div>Total</div>
+            <div>Estado</div>
         </div>
-    </div>
-</section>
 
-{{-- Restaurantes destacados --}}
-@if($restaurants->count())
-<section class="py-16 bg-gray-900">
-    <div class="max-w-7xl mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center text-white mb-4">Restaurantes destacados</h2>
-        <p class="text-center text-gray-500 mb-12">Conocé nuestras dark kitchens disponibles</p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            @foreach($restaurants as $restaurant)
-            <div class="bg-gray-800 rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition group">
-                <div class="bg-red-50 h-40 flex items-center justify-center text-6xl group-hover:bg-red-100 transition">
-                    🍽️
+        @forelse($pedidosRecientes as $pedido)
+            <div class="recent-row">
+                <div class="recent-code">#{{ $pedido->id }}</div>
+                <div>{{ $pedido->client->name ?? 'Cliente' }}</div>
+                <div class="recent-muted">S/ {{ number_format($pedido->total ?? 0, 2) }}</div>
+                <div>
+                    <span class="status-badge">{{ ucfirst($pedido->status ?? 'pendiente') }}</span>
                 </div>
-                <div class="p-5">
-                    <h3 class="font-bold text-lg text-white">{{ $restaurant->name }}</h3>
-                    @if($restaurant->description)
-                        <p class="text-gray-500 text-sm mt-1 line-clamp-2">{{ $restaurant->description }}</p>
-                    @endif
-                    <div class="mt-4 flex items-center justify-between">
-                        <span class="text-gray-400 text-sm">{{ $restaurant->dishes_count }} platos</span>
-                        @auth
-                            <a href="{{ route('orders.menu', $restaurant) }}" class="bg-red-500 hover:bg-red-600 text-white text-sm px-4 py-2 rounded-lg transition">
-                                Ver menú
-                            </a>
-                        @else
-                            <a href="{{ route('login') }}" class="bg-red-500 hover:bg-red-600 text-white text-sm px-4 py-2 rounded-lg transition">
-                                Ver menú
-                            </a>
-                        @endauth
-                    </div>
-                </div>
             </div>
-            @endforeach
-        </div>
-
-        <div class="text-center mt-10">
-            <a href="{{ route('menu') }}" class="bg-gray-900 hover:bg-gray-700 text-white font-semibold px-8 py-3 rounded-xl transition">
-                Ver todos los restaurantes
-            </a>
-        </div>
+        @empty
+            <div class="recent-row">
+                <div class="recent-muted">No hay pedidos recientes.</div>
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+        @endforelse
     </div>
-</section>
-@endif
-
-{{-- Roles informativos --}}
-<section class="py-16 bg-gray-900 text-white">
-    <div class="max-w-7xl mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center mb-4">Una plataforma, múltiples roles</h2>
-        <p class="text-center text-gray-400 mb-12">EatHidden conecta a todos los actores del ecosistema dark kitchen</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div class="bg-gray-800 rounded-2xl p-6 text-center">
-                <div class="text-4xl mb-3">⚙️</div>
-                <h3 class="font-semibold text-red-400 mb-2">Administrador</h3>
-                <p class="text-gray-400 text-sm">Gestiona restaurantes, menú, usuarios y categorías.</p>
-            </div>
-            <div class="bg-gray-800 rounded-2xl p-6 text-center">
-                <div class="text-4xl mb-3">👨‍🍳</div>
-                <h3 class="font-semibold text-red-400 mb-2">Personal de cocina</h3>
-                <p class="text-gray-400 text-sm">Recibe pedidos y actualiza su estado en tiempo real.</p>
-            </div>
-            <div class="bg-gray-800 rounded-2xl p-6 text-center">
-                <div class="text-4xl mb-3">📱</div>
-                <h3 class="font-semibold text-red-400 mb-2">Cliente</h3>
-                <p class="text-gray-400 text-sm">Elige su dark kitchen, hace pedidos y hace seguimiento.</p>
-            </div>
-            <div class="bg-gray-800 rounded-2xl p-6 text-center">
-                <div class="text-4xl mb-3">🛵</div>
-                <h3 class="font-semibold text-red-400 mb-2">Repartidor</h3>
-                <p class="text-gray-400 text-sm">Elige sus entregas y las gestiona hasta la puerta.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- CTA --}}
-<section class="py-20 bg-red-500 text-white text-center">
-    <div class="max-w-2xl mx-auto px-4">
-        <h2 class="text-3xl font-bold mb-4">¿Listo para pedir?</h2>
-        <p class="text-red-100 mb-8">Creá tu cuenta y hacé tu primer pedido en minutos.</p>
-        <div class="flex flex-wrap justify-center gap-4">
-            @auth
-                <a href="{{ route('orders.restaurants') }}" class="bg-gray-800 text-red-500 hover:bg-red-50 font-bold px-8 py-3 rounded-xl transition">
-                    Elegir restaurante
-                </a>
-            @else
-                <a href="{{ route('register') }}" class="bg-gray-800 text-red-500 hover:bg-red-50 font-bold px-8 py-3 rounded-xl transition">
-                    Crear cuenta gratis
-                </a>
-                <a href="{{ route('login') }}" class="border-2 border-white hover:bg-red-600 font-bold px-8 py-3 rounded-xl transition">
-                    Iniciar sesión
-                </a>
-            @endauth
-        </div>
-    </div>
-</section>
-
+</div>
 @endsection

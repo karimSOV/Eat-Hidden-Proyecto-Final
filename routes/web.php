@@ -30,6 +30,12 @@ Route::get('/dashboard', function () {
 // Perfil (todos los autenticados)
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+
+    Route::patch('/profile/name', [ProfileController::class, 'updateName'])->name('profile.update-name');
+    Route::patch('/profile/email', [ProfileController::class, 'updateEmail'])->name('profile.update-email');
+    Route::patch('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.update-photo');
+    Route::delete('/profile/photo', [ProfileController::class, 'deletePhoto'])->name('profile.delete-photo');
+
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

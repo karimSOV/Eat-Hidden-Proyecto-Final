@@ -25,6 +25,7 @@ class User extends Authenticatable
         'role',
         'phone',
         'address',
+        'profile_photo_path',
     ];
 
     public function isAdmin(): bool
